@@ -28,4 +28,4 @@ select = ["E", "F", "W", "I"]
 ignore = ["E501", "E702"]
 
 [tool.ruff.lint.isort]
-known-first-party = ["gpt", "prepare", "train", "sample"]
+known-first-party = ["gpt", "prepare", "train", "sample", "compare_runs"]
