@@ -70,3 +70,18 @@ def test_sample_generates_from_the_checkpoint(run, monkeypatch, capsys):
     header, text = capsys.readouterr().out.split("\n\n", 1)
     assert header.startswith("[checkpoint from step")
     assert text.startswith("ROMEO:") and len(text.rstrip("\n")) >= len("ROMEO:")
+
+
+def test_compare_runs_summarizes_the_run(run, monkeypatch, capsys):
+    import compare_runs
+
+    monkeypatch.setattr(compare_runs, "OUT", run.parent)
+    monkeypatch.setattr(sys, "argv", ["compare_runs.py", run.name])
+    compare_runs.main()
+    header, _, row = capsys.readouterr().out.splitlines()
+    assert header.split()[:3] == ["run", "settings", "params"]
+    assert row.startswith(run.name)
+    assert "n_layer=1" in row and "lr=0.003" in row and "dropout=0.0" in row
+    ck = torch.load(run / "ckpt.pt", map_location="cpu")
+    model = train.GPT(train.GPTConfig(**ck["cfg"]))
+    assert f"{model.n_params() / 1e6:.2f}M" in row                    # same count as GPT.n_params()
