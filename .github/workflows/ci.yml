@@ -1,0 +1,45 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v10.4.2
+      - name: Lockfile is up to date
+        run: uv lock --check
+      - name: Install ruff (dev group only, no torch)
+        run: uv sync --locked --only-group dev
+      - name: Ruff
+        run: uv run --no-sync ruff check --output-format=github .
+
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ["3.11", "3.13"]
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v10.4.2
+        with:
+          python-version: ${{ matrix.python }}
+      # CPU-only PyTorch: the default Linux wheel pulls in ~3 GB of CUDA libraries the tests never use.
+      - name: Install dependencies
+        run: |
+          uv venv
+          uv pip install --torch-backend cpu -r pyproject.toml --group dev
+      - name: Tests
+        run: uv run --no-sync pytest -v

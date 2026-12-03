@@ -1,0 +1,31 @@
+[project]
+name = "llm-lab"
+version = "0.1.0"
+description = "Building language models from scratch, one module at a time"
+requires-python = ">=3.11"
+dependencies = [
+    "numpy",
+    "torch",
+]
+
+[dependency-groups]
+dev = [
+    "pytest",
+    "ruff",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["modules"]
+addopts = "--import-mode=importlib"
+
+[tool.ruff]
+line-length = 140
+
+[tool.ruff.lint]
+# errors, warnings, pyflakes, import order. The code mirrors the guide line for line, so two style rules are off:
+# E501 (some guide lines are long) and E702 (`...; log.flush()` keeps the guide's line numbers).
+select = ["E", "F", "W", "I"]
+ignore = ["E501", "E702"]
+
+[tool.ruff.lint.isort]
+known-first-party = ["gpt", "prepare", "train", "sample"]
