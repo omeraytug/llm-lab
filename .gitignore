@@ -221,3 +221,7 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# llm-lab: downloaded data and training outputs
+/data/
+/out/
