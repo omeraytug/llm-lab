@@ -72,6 +72,16 @@ def test_sample_generates_from_the_checkpoint(run, monkeypatch, capsys):
     assert text.startswith("ROMEO:") and len(text.rstrip("\n")) >= len("ROMEO:")
 
 
+def test_sample_ckpt_flag_loads_another_run(run, tmp_path, monkeypatch, capsys):
+    monkeypatch.setattr(sample, "CKPT", tmp_path / "missing.pt")          # the default must not be used
+    monkeypatch.setattr(sys, "argv", ["sample.py", "--ckpt", str(run / "ckpt.pt"), "--start", "ROMEO:", "--tokens", "20"])
+    sample.main()
+    ck = torch.load(run / "ckpt.pt", map_location="cpu")
+    header, text = capsys.readouterr().out.split("\n\n", 1)
+    assert header == f"[checkpoint from step {ck['step']}, val loss {ck['val']:.3f}]"
+    assert text.startswith("ROMEO:")
+
+
 def test_compare_runs_summarizes_the_run(run, monkeypatch, capsys):
     import compare_runs
 

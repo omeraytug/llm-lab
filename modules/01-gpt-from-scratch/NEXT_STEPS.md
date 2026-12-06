@@ -69,8 +69,9 @@ uv run modules/01-gpt-from-scratch/compare_runs.py
 | 4 · No dropout | train/val gap | train keeps falling, val bottoms out early and rises: the gap grows. The checkpoint keeps the best val step |
 | 5 · Learning rate | curve shape | 1e-2: unstable (spikes, stalls or ends worse). 1e-4: smooth but slow, overfitting starts later |
 
-To read the samples of a run, `out/<name>/samples.jsonl` has what the model wrote at every evaluation, and
-`sample.py` always uses `out/shakespeare_char/`: copy a run there first to sample from it.
+To read the samples of a run, `out/<name>/samples.jsonl` has what the model wrote at every evaluation. To generate
+more from a run, point `sample.py` at its checkpoint: `sample.py --ckpt out/<name>/ckpt.pt --start "ROMEO:"`
+(the default is `out/shakespeare_char/ckpt.pt`).
 
 ## 6 · Your own text
 
