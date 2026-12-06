@@ -23,7 +23,7 @@ line-length = 140
 
 [tool.ruff.lint]
 # errors, warnings, pyflakes, import order. The code mirrors the guide line for line, so two style rules are off:
-# E501 (some guide lines are long) and E702 (`...; log.flush()` keeps the guide's line numbers).
+# E501 (some guide lines are long) and E702 (`...; log.flush()` in train.py and the --seed/--ckpt line in sample.py keep the guide's line numbers).
 select = ["E", "F", "W", "I"]
 ignore = ["E501", "E702"]
 

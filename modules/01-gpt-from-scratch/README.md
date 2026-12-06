@@ -29,7 +29,7 @@ previous run, so copy that folder before starting an experiment.
 | `prepare.py` | downloads the text, builds the 65-character vocabulary, writes the 90/10 train/val split as uint16 |
 | `gpt.py` | the model: embeddings, 6 blocks of causal self-attention + MLP, tied output head, `generate()` |
 | `train.py` | AdamW with warmup and cosine decay, evaluation every 250 steps, keeps the best checkpoint |
-| `sample.py` | loads the checkpoint and generates text with temperature and top-k |
+| `sample.py` | loads the checkpoint and generates text with temperature and top-k; `--ckpt out/<name>/ckpt.pt` picks another run |
 | `compare_runs.py` | not in the guide: compares the runs in `out/` side by side, for the experiments |
 
 The code was rebuilt from the guide's listings, which carry the original line numbers, so the guide's
