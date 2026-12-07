@@ -1,19 +1,21 @@
 # Module 1 · Next steps
 
-The code is done and the full run matches the guide (best val loss 1.4594 vs 1.4589, see [README](README.md#results)).
-What's left is the learning part: the guide's six experiments and its ten quiz questions.
+The code is done and the full run matches the guide (best val loss 1.4594 on the Mac and 1.4625 on the PC vs 1.4589,
+see [README](README.md#results)). Experiments 1–5 are done and in the [README](README.md#experiments). What's
+left: experiment 6 and the guide's ten quiz questions.
 
-- [ ] 1 · Temperature (Mac, seconds)
-- [ ] Set up the Linux PC (RTX 4080 Super)
-- [ ] Baseline run on the PC
-- [ ] 2 · Depth, 3 · Context window, 4 · Overfitting, 5 · Learning rate (PC, one chain)
+- [x] 1 · Temperature (seconds; done on the PC)
+- [x] Set up the Linux PC (RTX 4080 Super)
+- [x] Baseline run on the PC
+- [x] 2 · Depth, 3 · Context window, 4 · Overfitting, 5 · Learning rate (PC, one chain, about 1 h 50)
 - [ ] 6 · Your own text
-- [ ] Fill in the experiments table in the [README](README.md#experiments)
+- [x] Fill in the experiments table in the [README](README.md#experiments)
 - [ ] Quiz: the guide's "Check your understanding" (10 questions)
+- [ ] Optional: `train.py --lr 3e-2` (or more) to see the instability that 1e-2 didn't show
 
-## 1 · Temperature (on the Mac)
+## 1 · Temperature (any machine)
 
-Uses the trained model in `out/shakespeare_char/`. Takes seconds.
+Uses the trained model in `out/shakespeare_char/` (or `--ckpt out/<name>/ckpt.pt`). Takes seconds.
 
 ```sh
 S=modules/01-gpt-from-scratch/sample.py
@@ -46,20 +48,25 @@ uv run modules/01-gpt-from-scratch/prepare.py
 T=modules/01-gpt-from-scratch/train.py
 run() { name=$1; shift; PYTHONUNBUFFERED=1 uv run $T "$@" && cp -rT out/shakespeare_char out/$name; }
 
+{
 run baseline &&
 run exp-block-32 --block 32 &&
 run exp-n_layer-2 --n_layer 2 &&
 run exp-n_layer-8 --n_layer 8 &&
 run exp-lr-1e-2 --lr 1e-2 &&
 run exp-lr-1e-4 --lr 1e-4 &&
-run exp-no-dropout-10k --dropout 0 --iters 10000 2>&1 | tee experiments.log
+run exp-no-dropout-10k --dropout 0 --iters 10000
+} 2>&1 | tee experiments.log
 
 uv run modules/01-gpt-from-scratch/compare_runs.py
 ```
 
 - `run <name> <flags>` trains with those flags, then copies `out/shakespeare_char/` to `out/<name>/`.
+- The `{ ... }` sends the whole chain to `experiments.log`. Without it, `| tee` binds tighter than `&&` and only
+  the last run is logged.
 - `baseline` first: the PC's own copy of the main model, and a check that the GPU gets about 1.46 too.
-- Watch the speed (tok/s) at step 250. Rough guess: 10–25 min per full run, 2–4 h for the whole chain.
+- Watch the speed (tok/s) at step 250. On the 4080 SUPER it was ~82,000 tok/s: 17 min for a full run, about
+  1 h 50 for the whole chain.
 - To restore the main model afterwards: `cp -rT out/baseline out/shakespeare_char`.
 
 | # | What to look for | The guide's expectation |
